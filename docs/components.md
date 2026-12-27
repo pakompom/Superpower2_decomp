@@ -64,13 +64,16 @@ implementations still come from the [runtime DLLs](build.md#runtime-dlls).
 
 ## Third-party code and notices
 
-The SDK files retain GolemLabs and third-party copyright notices. Individual
-licenses below apply to their respective components.
+SuperPower 2 SDK source © 2003–2004 Laboratoires Golemlabs Inc.
+The original notices remain in the source files. Each license below applies
+to its listed component.
 
 | Included material | Source and terms |
 | --- | --- |
 | [DirectShow base classes](../src/Client/BaseClasses) | Eight [Windows 7 sample implementations](https://github.com/microsoft/Windows-classic-samples/tree/ac06e54a15e9a62443e400fffff190fb978ea586/Samples/Win7Samples/multimedia/directshow/baseclasses) with the SDK headers. [Microsoft MIT license](../src/Client/BaseClasses/LICENSE). |
+| OpenGL extension headers [glext.h](../src/includes/GFX/glext.h), [glxext.h](../src/includes/GFX/glxext.h) and [wglext.h](../src/includes/GFX/wglext.h) | © 1991–2000 Silicon Graphics, Inc. [SGI Free Software License B 1.1](https://spdx.org/licenses/SGI-B-1.1.html). |
+| [WindowsVersion.h](../src/includes/Hector/WindowsVersion.h) | © 2002 Niversoft (Nicolas Hatier). The header includes the license terms. |
 | [Static zlib 1.1.4](../vendor/zlib-1.1.4) and [standalone zlib 1.2.7](../vendor/zlib) | Source subsets from [1.1.4](https://github.com/madler/zlib/tree/v1.1.4) and [1.2.7](https://github.com/madler/zlib/tree/v1.2.7). Each includes the zlib license in `zlib.h`. |
-| [Xerces-C headers](../src/includes/XML/xercesc) | Supplied with the SDK. [Apache Software License 1.1](../src/includes/XML/xercesc/LICENSE.txt). |
+| [Xerces-C headers](../src/includes/XML/xercesc) | [Apache Software License 1.1](../src/includes/XML/xercesc/LICENSE.txt). This product includes software developed by the Apache Software Foundation (http://www.apache.org/). |
 | [Firebird API headers](../src/includes/Database/ibase.h) | `ibase.h` and `iberror.h` from the SDK. [InterBase Public License 1.0](../src/includes/Database/IPLicense.txt). |
 | [Comparison tools](../vendor/reccmp) | Modified [reccmp](https://github.com/isledecomp/reccmp) under the [GNU AGPL](../vendor/reccmp/COPYING). |
