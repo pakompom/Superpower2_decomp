@@ -1,0 +1,16 @@
+LIBRARY steam_api.dll
+EXPORTS
+    SteamAPI_GetHSteamUser
+    SteamAPI_Init
+    SteamAPI_RegisterCallResult
+    SteamAPI_RegisterCallback
+    SteamAPI_RunCallbacks
+    SteamAPI_Shutdown
+    SteamAPI_UnregisterCallResult
+    SteamAPI_UnregisterCallback
+    SteamGameServer_GetHSteamUser
+    SteamGameServer_Shutdown
+    SteamInternal_ContextInit
+    SteamInternal_FindOrCreateGameServerInterface
+    SteamInternal_FindOrCreateUserInterface
+    SteamInternal_GameServer_Init

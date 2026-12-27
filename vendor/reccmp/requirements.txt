@@ -1,0 +1,8 @@
+capstone
+iced-x86>=1.21,<2
+cdifflib>=1.2.9,<2
+colorama>=0.4.6
+pydantic==2.13.4
+ruamel.yaml
+pydemumble==0.0.1
+pyghidra==2.2.0

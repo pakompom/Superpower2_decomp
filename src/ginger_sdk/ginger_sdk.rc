@@ -1,0 +1,31 @@
+#include <winres.h>
+
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1,4,9,839
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x17L
+FILEFLAGS 0
+FILEOS VOS__WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "CompanyName", "GolemLabs Laboratories inc."
+            VALUE "FileDescription", "Ginger SDK Dynamic Link Library"
+            VALUE "FileVersion", "1, 4, 9, 839"
+            VALUE "InternalName", "GingerSDK"
+            VALUE "LegalCopyright", "Copyright  2003 GolemLabs Laboratories inc."
+            VALUE "OriginalFilename", "GingerSoundDX.dll"
+            VALUE "ProductName", "SuperPowers 2"
+            VALUE "ProductVersion", "1, 0, 0, 0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END

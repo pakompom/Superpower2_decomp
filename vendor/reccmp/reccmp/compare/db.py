@@ -1,0 +1,660 @@
+"""Wrapper for database (here an in-memory sqlite database) that collects the
+addresses/symbols that we want to compare between the original and recompiled binaries.
+"""
+
+import bisect
+import heapq
+import logging
+from dataclasses import dataclass
+from itertools import groupby
+from typing import Any, Iterable, Iterator
+from reccmp.types import EntityType, ImageId
+
+
+def entity_name_from_string(text: str, wide: bool = False) -> str:
+    """Create an entity name for the given string by escaping
+    control characters and double quotes, then wrapping in double quotes."""
+    escaped = text.encode("unicode_escape").decode("utf-8").replace('"', '\\"')
+    return f'{"L" if wide else ""}"{escaped}"'
+
+
+EntityTypeLookup: dict[int, str] = {
+    value: name for name, value in EntityType.__members__.items()
+}
+
+
+class ReccmpEntity:
+    """ORM object for Reccmp database entries."""
+
+    _orig_addr: int | None
+    _recomp_addr: int | None
+    _kvstore: dict[str, Any]
+
+    def __init__(
+        self,
+        orig: int | None,
+        recomp: int | None,
+        kvstore: dict[str, Any] | None = None,
+    ) -> None:
+        """Requires one or both of the addresses to be defined"""
+        assert orig is not None or recomp is not None
+        self._orig_addr = orig
+        self._recomp_addr = recomp
+        if kvstore:
+            self._kvstore = kvstore
+        else:
+            self._kvstore = {}
+
+    def addr(self, image_id: ImageId) -> int | None:
+        if image_id == ImageId.ORIG:
+            return self._orig_addr
+
+        if image_id == ImageId.RECOMP:
+            return self._recomp_addr
+
+        assert False, "Invalid image id"
+
+    @property
+    def orig_addr(self) -> int | None:
+        return self._orig_addr
+
+    @property
+    def recomp_addr(self) -> int | None:
+        return self._recomp_addr
+
+    @property
+    def entity_type(self) -> int | None:
+        return self._kvstore.get("type")
+
+    @property
+    def name(self) -> str | None:
+        return self._kvstore.get("name")
+
+    def max_size(self, image_id: ImageId) -> int | None:
+        if image_id == ImageId.RECOMP:
+            return self._kvstore.get("recomp_max_size")
+
+        if image_id == ImageId.ORIG:
+            return self._kvstore.get("orig_max_size")
+
+        assert False, "Invalid image id"
+
+    def any_size(self, image_id: ImageId = ImageId.RECOMP) -> int:
+        """Returns any size for this entity: the returned value cannot be null.
+        Prefer to return the size attribute for the provided ImageId if it exists.
+        With no ImageId, prefer recomp_size first, then orig_size, default to zero.
+        (This matches the previous behavior.)"""
+        if image_id == ImageId.RECOMP:
+            return (
+                self._kvstore.get("recomp_size") or self._kvstore.get("orig_size") or 0
+            )
+
+        if image_id == ImageId.ORIG:
+            return (
+                self._kvstore.get("orig_size") or self._kvstore.get("recomp_size") or 0
+            )
+
+        return 0
+
+    def size(self, image_id: ImageId) -> int | None:
+        """Return the size attribute for the provided ImageId."""
+        if image_id == ImageId.ORIG:
+            return self._kvstore.get("orig_size")
+
+        if image_id == ImageId.RECOMP:
+            return self._kvstore.get("recomp_size")
+
+        assert False, "Invalid image id"
+
+    @property
+    def matched(self) -> bool:
+        return self._orig_addr is not None and self._recomp_addr is not None
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self._kvstore.get(key, default)
+
+    def best_name(self) -> str | None:
+        """Return the first name that exists from our
+        priority list of name attributes for this entity."""
+        for key in ("computed_name", "name"):
+            if (value := self._kvstore.get(key)) is not None:
+                return str(value)
+
+        return None
+
+    def match_name(self) -> str | None:
+        """Combination of the name and compare type.
+        Intended for name substitution in the diff. If there is a diff,
+        it will be more obvious what this symbol indicates."""
+        best_name = self.best_name()
+        if best_name is None:
+            return None
+
+        ctype = EntityTypeLookup.get(self.entity_type or -1, "UNK")
+        return f"{best_name} ({ctype})"
+
+    def offset_name(self, ofs: int) -> str | None:
+        if self.name is None:
+            return None
+
+        return f"{self.name}+{ofs} (OFFSET)"
+
+
+class ReccmpMatch(ReccmpEntity):
+    """To simplify type checking, use this object when a "match" is
+    required or expected. Meaning: both orig and recomp addresses are set."""
+
+    def __init__(
+        self, orig: int, recomp: int, kvstore: dict[str, Any] | None = None
+    ) -> None:
+        assert orig is not None and recomp is not None
+        super().__init__(orig, recomp, kvstore)
+
+    @property
+    def orig_addr(self) -> int:
+        assert self._orig_addr is not None
+        return self._orig_addr
+
+    @property
+    def recomp_addr(self) -> int:
+        assert self._recomp_addr is not None
+        return self._recomp_addr
+
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class UniformArray:
+    """Compact OFFSET entities for arrays of equally sized, contiguous fields."""
+
+    orig: int
+    recomp: int
+    stride: int
+    count: int
+    matched_count: int
+    name: str
+    member_names: tuple[str, ...] = ()
+
+    def element_name(self, index: int) -> str:
+        if self.member_names:
+            outer, inner = divmod(index, len(self.member_names))
+            return f"{self.name}[{outer}].{self.member_names[inner]}"
+        return f"{self.name}[{index}]"
+
+    def addresses(self, img: ImageId) -> range:
+        base = self.orig if img == ImageId.ORIG else self.recomp
+        count = self.matched_count if img == ImageId.ORIG else self.count
+        # Element zero uses the existing DATA entity.
+        return range(base + self.stride, base + count * self.stride, self.stride)
+
+    def entity(self, img: ImageId, addr: int) -> ReccmpEntity:
+        base = self.orig if img == ImageId.ORIG else self.recomp
+        index = (addr - base) // self.stride
+        values = {
+            "name": self.element_name(index),
+            "recomp_size": self.stride,
+            "type": EntityType.OFFSET,
+        }
+        recomp = self.recomp + index * self.stride
+        if index < self.matched_count:
+            return ReccmpMatch(self.orig + index * self.stride, recomp, values)
+        return ReccmpEntity(None, recomp, values)
+
+
+class EntityBatch:
+    base: "EntityDb"
+
+    _orig: dict[int, dict[str, Any]]
+    _recomp: dict[int, dict[str, Any]]
+    _matches: list[tuple[int, int]]
+
+    def __init__(self, backref: "EntityDb") -> None:
+        self.base = backref
+        self._orig = {}
+        self._recomp = {}
+        self._matches = []
+
+    def reset(self):
+        """Clear all pending changes"""
+        self._orig.clear()
+        self._recomp.clear()
+        self._matches.clear()
+
+    # pylint: disable=too-many-positional-arguments
+    def set(
+        self,
+        img: ImageId,
+        addr: int,
+        ref: int | None = None,
+        size: int | None = None,
+        max_size: int | None = None,
+        **kwargs,
+    ):
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        if ref is not None:
+            kwargs["ref_orig" if img == ImageId.ORIG else "ref_recomp"] = ref
+
+        if size is not None:
+            kwargs["orig_size" if img == ImageId.ORIG else "recomp_size"] = size
+
+        if max_size is not None:
+            kwargs["orig_max_size" if img == ImageId.ORIG else "recomp_max_size"] = (
+                max_size
+            )
+
+        if img == ImageId.ORIG:
+            self._orig.setdefault(addr, {}).update(kwargs)
+
+        elif img == ImageId.RECOMP:
+            self._recomp.setdefault(addr, {}).update(kwargs)
+
+    def set_ref(
+        self,
+        img: ImageId,
+        addr: int,
+        *,
+        ref: int,
+        displacement: tuple[int, int] = (0, 0),
+    ):
+        self.set(img, addr, ref=ref, displacement=displacement)
+
+    def match(self, orig: int, recomp: int):
+        self._matches.append((orig, recomp))
+
+    def set_recomp_addr(self, orig: int, recomp: int):
+        self.match(orig, recomp)
+
+    def _finalized_matches(self) -> Iterator[tuple[int, int]]:
+        """Reduce the list of matches so that each orig and recomp addr appears once.
+        If an address is repeated, retain the first pair where it is used and ignore any others.
+        """
+        used_orig = set()
+        used_recomp = set()
+
+        # This should have the same effect as the original implementation
+        # that used two dicts to check uniqueness during each call to match().
+        for orig, recomp in self._matches:
+            if orig not in used_orig and recomp not in used_recomp:
+                used_orig.add(orig)
+                used_recomp.add(recomp)
+                yield ((orig, recomp))
+            else:
+                logger.warning(
+                    "Match (%x, %x) collides with previous staged match", orig, recomp
+                )
+
+    def commit(self):
+        if self._orig:
+            self.base.bulk_insert(ImageId.ORIG, self._orig.items())
+
+        if self._recomp:
+            self.base.bulk_insert(ImageId.RECOMP, self._recomp.items())
+
+        if self._matches:
+            self.base.bulk_match(self._finalized_matches())
+
+        self.reset()
+
+    def __enter__(self) -> "EntityBatch":
+        return self
+
+    def __exit__(self, exc_type, exc_value, exc_traceback):
+        if exc_type is not None:
+            self.reset()
+        else:
+            self.commit()
+
+
+class EntityDb:
+    # pylint: disable=too-many-public-methods
+    _entities: dict[ImageId, dict[int, ReccmpEntity]]
+    _matches: dict[ImageId, dict[int, int]]
+    _addr_set: dict[ImageId, set[int]]
+    _addr_order: dict[ImageId, list[int]]
+    _sections: dict[ImageId, list[range]]
+
+    def __init__(self):
+        self._entities = {ImageId.ORIG: {}, ImageId.RECOMP: {}}
+        self._matches = {ImageId.ORIG: {}, ImageId.RECOMP: {}}
+
+        self._addr_set = {ImageId.ORIG: set(), ImageId.RECOMP: set()}
+        self._addr_order = {ImageId.ORIG: [], ImageId.RECOMP: []}
+
+        self._sections = {ImageId.ORIG: [], ImageId.RECOMP: []}
+        self._arrays: dict[ImageId, dict[int, UniformArray]] = {
+            ImageId.ORIG: {},
+            ImageId.RECOMP: {},
+        }
+        self._array_starts: dict[ImageId, list[int]] = {
+            ImageId.ORIG: [],
+            ImageId.RECOMP: [],
+        }
+
+    def add_uniform_array(self, array: UniformArray) -> bool:
+        """Use ranges only for disjoint arrays; retain eager handling of overlaps."""
+        for img in (ImageId.ORIG, ImageId.RECOMP):
+            addresses = array.addresses(img)
+            if not addresses:
+                continue
+            order = self._addr_order[img]
+            index = bisect.bisect_left(order, addresses.start)
+            if index < len(order) and order[index] <= addresses[-1]:
+                return False
+            starts = self._array_starts[img]
+            index = bisect.bisect_right(starts, addresses.start)
+            if (
+                index
+                and self._arrays[img][starts[index - 1]].addresses(img)[-1]
+                >= addresses.start
+            ):
+                return False
+            if index < len(starts) and starts[index] <= addresses[-1]:
+                return False
+        for img in (ImageId.ORIG, ImageId.RECOMP):
+            addresses = array.addresses(img)
+            if addresses:
+                self._arrays[img][addresses.start] = array
+                bisect.insort(self._array_starts[img], addresses.start)
+        return True
+
+    def _array_before(self, img: ImageId, addr: int) -> UniformArray | None:
+        starts = self._array_starts[img]
+        index = bisect.bisect_right(starts, addr) - 1
+        return self._arrays[img][starts[index]] if index >= 0 else None
+
+    def is_array_element(self, img: ImageId, addr: int) -> bool:
+        array = self._array_before(img, addr)
+        return array is not None and addr in array.addresses(img)
+
+    def _addresses(self, img: ImageId, include_array_elements: bool) -> Iterable[int]:
+        if not include_array_elements or not self._arrays[img]:
+            return self._addr_order[img]
+        merged = heapq.merge(
+            self._addr_order[img],
+            *(array.addresses(img) for array in self._arrays[img].values()),
+        )
+        return (addr for addr, _ in groupby(merged))
+
+    def _materialize_array_element(self, img: ImageId, addr: int) -> None:
+        """Preserve normal database edits to an otherwise virtual array member."""
+        if addr in self._entities[img] or not self.is_array_element(img, addr):
+            return
+        entity = self.get(img, addr)
+        assert entity is not None
+        for image in (ImageId.ORIG, ImageId.RECOMP):
+            address = entity.addr(image)
+            if address is not None:
+                self._entities[image][address] = entity
+                self._update_addr_index(image, {address})
+        if entity.matched:
+            self._matches[ImageId.ORIG][entity.orig_addr] = entity.recomp_addr
+            self._matches[ImageId.RECOMP][entity.recomp_addr] = entity.orig_addr
+
+    def batch(self) -> EntityBatch:
+        return EntityBatch(self)
+
+    def count(self) -> int:
+        return len(list(self.get_all()))
+
+    def _update_addr_index(self, img: ImageId, addrs: set[int]):
+        """Update the ordered list of addresses in this address space."""
+        extent = self._addr_set[img]
+        order = self._addr_order[img]
+        order.extend(addrs - extent)
+        order.sort()
+        extent |= addrs
+
+    def bulk_insert(self, image: ImageId, rows: Iterable[tuple[int, dict[str, Any]]]):
+        assert image in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+        new_addrs = set()
+        entities = self._entities[image]
+
+        for addr, values in rows:
+            new_addrs.add(addr)
+            self._materialize_array_element(image, addr)
+
+            # pylint: disable=protected-access
+            if addr not in entities:
+                if image == ImageId.ORIG:
+                    entities[addr] = ReccmpEntity(addr, None, values)
+                else:
+                    entities[addr] = ReccmpEntity(None, addr, values)
+            else:
+                entities[addr]._kvstore.update(values)
+
+        self._update_addr_index(image, new_addrs)
+
+    def bulk_match(self, pairs: Iterable[tuple[int, int]]):
+        """Expects iterable of `(orig_addr, recomp_addr)`."""
+
+        orig_entities = self._entities[ImageId.ORIG]
+        recomp_entities = self._entities[ImageId.RECOMP]
+
+        new_x = set()
+        new_y = set()
+
+        for x, y in pairs:
+            self._materialize_array_element(ImageId.ORIG, x)
+            self._materialize_array_element(ImageId.RECOMP, y)
+            # Cannot replace existing match.
+            if x in self._matches[ImageId.ORIG] or y in self._matches[ImageId.RECOMP]:
+                continue
+
+            new_x.add(x)
+            new_y.add(y)
+
+            self._matches[ImageId.ORIG][x] = y
+            self._matches[ImageId.RECOMP][y] = x
+
+            orig_data = {}
+            if x in orig_entities:
+                # pylint: disable=protected-access
+                orig_data = orig_entities[x]._kvstore
+
+            recomp_data = {}
+            if y in recomp_entities:
+                # Remove null values from recomp. If we don't, the merge
+                # will overwrite a value at the same key in orig.
+                # pylint: disable=protected-access
+                recomp_data = {
+                    k: v
+                    for k, v in recomp_entities[y]._kvstore.items()
+                    if v is not None
+                }
+
+            match = ReccmpMatch(x, y, orig_data | recomp_data)
+
+            orig_entities[x] = match
+            recomp_entities[y] = match
+
+        self._update_addr_index(ImageId.ORIG, new_x)
+        self._update_addr_index(ImageId.RECOMP, new_y)
+
+    def add_section(self, img: ImageId, range_: range):
+        self._sections[img].append(range_)
+
+    def sections(self, img: ImageId) -> Iterator[range]:
+        yield from self._sections[img]
+
+    def all(
+        self, img: ImageId, *, include_array_elements: bool = True
+    ) -> Iterator[ReccmpEntity]:
+        """Iterate entities in order for the given the address space."""
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        if not include_array_elements or not self._arrays[img]:
+            yield from (self._entities[img][addr] for addr in self._addr_order[img])
+            return
+        for addr in self._addresses(img, include_array_elements):
+            entity = self.get(img, addr)
+            if entity is not None:
+                yield entity
+
+    def all_in_range(self, img: ImageId, range_: range) -> Iterator[ReccmpEntity]:
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        order = self._addr_order[img]
+        i = bisect.bisect_left(order, range_.start)
+        j = bisect.bisect_left(order, range_.stop)
+        ranges = [order[i:j]]
+        for array in self._arrays[img].values():
+            addresses = array.addresses(img)
+            start = max(addresses.start, range_.start)
+            start += (addresses.start - start) % addresses.step
+            ranges.append(
+                range(start, min(addresses.stop, range_.stop), addresses.step)
+            )
+        previous = None
+        for addr in heapq.merge(*ranges):
+            if addr != previous and addr in range_:
+                yield self.get(img, addr)
+            previous = addr
+
+    def unmatched(
+        self, img: ImageId, *, include_array_elements: bool = True
+    ) -> Iterator[ReccmpEntity]:
+        """Iterate unmatched entities only in order for the given the address space."""
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        for entity in self.all(img, include_array_elements=include_array_elements):
+            if not entity.matched:
+                yield entity
+
+    def get_all(self, *, include_array_elements: bool = True) -> Iterator[ReccmpEntity]:
+        yield from self.all(ImageId.ORIG, include_array_elements=include_array_elements)
+        yield from self.unmatched(
+            ImageId.RECOMP, include_array_elements=include_array_elements
+        )
+
+    def get_matches(
+        self, *, include_array_elements: bool = True
+    ) -> Iterator[ReccmpMatch]:
+        for ent in self.all(
+            ImageId.ORIG, include_array_elements=include_array_elements
+        ):
+            if ent.matched:
+                assert isinstance(ent, ReccmpMatch)
+                yield ent
+
+    def get_one_match(self, orig_addr: int) -> ReccmpMatch | None:
+        ent = self.get(ImageId.ORIG, orig_addr)
+        if ent is None or ent.recomp_addr is None:
+            return None
+
+        assert isinstance(ent, ReccmpMatch)
+        return ent
+
+    def nearest(self, img: ImageId, addr: int) -> int | None:
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+        addrs = self._addr_order[img]
+
+        i = bisect.bisect_right(addrs, addr)
+        previous = addrs[i - 1] if i else None
+        array = self._array_before(img, addr)
+        if array is not None:
+            addresses = array.addresses(img)
+            element = min(
+                addresses[-1], addr - (addr - addresses.start) % addresses.step
+            )
+            previous = max(previous, element) if previous is not None else element
+        return previous
+
+    def get(
+        self, img: ImageId, addr: int, *, exact: bool = True
+    ) -> ReccmpEntity | None:
+        """Return the ReccmpEntity at the given address and address space (ImageId).
+        If there is no entry for the address and exact=True (default), return None.
+        Otherwise, return the preceding (by address, in this image) entity if it exists.
+        The caller should check the entity's size to make sure it covers the address."""
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        if not exact and addr not in self._entities[img]:
+            prev_addr = self.nearest(img, addr)
+            if prev_addr is None:
+                return None
+
+            addr = prev_addr
+
+        entity = self._entities[img].get(addr)
+        if entity is not None:
+            return entity
+        array = self._array_before(img, addr)
+        if array is not None and addr in array.addresses(img):
+            return array.entity(img, addr)
+        return None
+
+    def get_functions(self) -> Iterator[ReccmpMatch]:
+        """Return all function-like matched entities. Previously, all functions
+        had type=FUNCTION but there are now THUNK and VTORDISP types."""
+        for ent in self.get_matches(include_array_elements=False):
+            if ent.get("type") in (
+                EntityType.FUNCTION,
+                EntityType.THUNK,
+                EntityType.VTORDISP,
+            ):
+                yield ent
+
+    def get_matches_by_type(self, entity_type: EntityType) -> Iterator[ReccmpMatch]:
+        for ent in self.get_matches(
+            include_array_elements=entity_type == EntityType.OFFSET
+        ):
+            if ent.get("type") == entity_type:
+                yield ent
+
+    def get_lines_in_recomp_range(
+        self, start_recomp_addr: int, end_recomp_addr: int
+    ) -> Iterator[ReccmpMatch]:
+        """Fetches all matched annotations of the form `// LINE: TARGET 0x1234` in the given recomp address range."""
+        addrs = self._addr_order[ImageId.RECOMP]
+        i = bisect.bisect_left(addrs, start_recomp_addr)
+        j = bisect.bisect_right(addrs, end_recomp_addr)
+
+        recomp_matches = self._matches[ImageId.RECOMP]
+        candidates = addrs[i:j]
+        orig_addrs = [
+            recomp_matches[addr] for addr in candidates if addr in recomp_matches
+        ]
+
+        for orig_addr in sorted(orig_addrs):
+            match = self._entities[ImageId.ORIG][orig_addr]
+            if match.get("type") == EntityType.LINE:
+                assert isinstance(match, ReccmpMatch)
+                yield match
+
+    def used(self, img: ImageId, addr: int) -> bool:
+        assert img in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+        return self.get(img, addr) is not None
+
+    def is_match(self, orig_addr: int, recomp_addr: int) -> bool:
+        entity = self.get(ImageId.ORIG, orig_addr)
+        return entity is not None and entity.recomp_addr == recomp_addr
+
+    def get_max_size(self, image_id: ImageId, addr: int) -> int | None:
+        """Get the distance between this entity and the next "solid" entity or
+        the end of the section/image.
+        Returns None if no estimation is possible."""
+        assert image_id in (ImageId.ORIG, ImageId.RECOMP), "Invalid image id"
+
+        # Stop when we reach the first entity that takes up space.
+        solid_types = EntityType.solid_types()
+
+        for range_ in self.sections(image_id):
+            # Find the image section that contains the input address.
+            if addr in range_:
+                # For all entities after the input address:
+                # (Note that this does not require the starting entity to exist.)
+                from_addr_on = range(addr + 1, range_.stop)
+                for ent in self.all_in_range(image_id, from_addr_on):
+                    this_type = ent.get("type")
+                    if this_type not in solid_types:
+                        continue
+
+                    this_addr = ent.addr(image_id)
+                    assert this_addr is not None
+                    return this_addr - addr
+
+                return range_.stop - addr
+
+        return None

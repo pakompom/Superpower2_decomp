@@ -1,0 +1,6 @@
+LIBRARY GingerGraphicDX
+EXPORTS
+    GetInterfaceDescription @1
+    GetInterfaceName        @2
+    GetInterfaceVersion     @3
+    GetRendererObject       @4

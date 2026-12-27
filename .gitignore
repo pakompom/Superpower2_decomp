@@ -1,0 +1,37 @@
+# Local toolchain, build products and reference material.
+/.local/
+/build/
+/game/
+/analysis/
+/references/
+/portable/
+
+# Local SDK files.
+/src/lib/
+/src/SteamSDK
+
+# Visual Studio state and legacy generated SDK resources.
+/src/**/Debug/
+/src/**/Release/
+/src/**/*.res
+/src/**/*.suo
+/src/**/*.sdf
+/src/**/*.ncb
+/src/**/*.user
+*.aps
+/src/**/*.bsc
+/src/**/*.sbr
+*.exe
+*.dll
+*.obj
+*.pdb
+*.lib
+
+# Local tooling.
+*.lnk
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store

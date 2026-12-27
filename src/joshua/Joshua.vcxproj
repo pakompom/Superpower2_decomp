@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{8D2F30CD-C1E4-4C74-9D4A-FFFB17D6CFFD}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Joshua</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v100</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <GenerateManifest>false</GenerateManifest>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>joshua</TargetName>
+    <OutDir>$(ProjectDir)..\..\build\recovery\joshua\</OutDir>
+    <IntDir>$(OutDir)obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>..;..\includes\SDK;..\includes\XML;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;INCLUDE_DATABASE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <OmitFramePointers>true</OmitFramePointers>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <PrecompiledHeaderFile>golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(OutDir)golem_pch.pch</PrecompiledHeaderOutputFile>
+      <AdditionalOptions>/vmg %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>unicows.lib;$(IntDir)ginger_sdk.lib;$(OutDir)..\lib\xerces-c_2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>zlib.lib;database.lib;hector.lib;libxml.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <SubSystem>Windows</SubSystem>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\libxml\golem_xml_writer.cpp" />
+    <ClCompile Include="joshua_command_line.cpp" />
+    <!-- Steam registers one set of SDK header constants for the launcher. -->
+    <ClCompile Include="joshua_main.cpp" />
+    <ClCompile Include="mod_info.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <OmitFramePointers>false</OmitFramePointers>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_color.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_engine_info.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_file_manager.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_logger.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_md5.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_memory_buffer.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_scanner.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_string.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_utils.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_wad_manager.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\libxml\golem_xml.cpp" />
+    <ClCompile Include="..\libxml\golem_xml_util.cpp" />
+    <ClCompile Include="..\golem_pch.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <OmitFramePointers>false</OmitFramePointers>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\includes\Hector\golem_logger.h" />
+    <ClInclude Include="joshua.h" />
+    <ClInclude Include="mod_info.h" />
+    <CustomBuild Include="..\ginger_sdk\ginger_sdk.def">
+      <GingerSDKImport>true</GingerSDKImport>
+      <Message>Building the Ginger SDK import library</Message>
+      <Command>set "SP2_SDK_EXPORT_DEF=%(FullPath)"
+set "SP2_SDK_IMPORT_DEF=$(IntDir)ginger_sdk.def"
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; (Get-Content -LiteralPath $env:SP2_SDK_EXPORT_DEF) -replace '^LIBRARY\s+.*$', 'LIBRARY ginger_sdk' -creplace '[ \t]+@\d+(?=(?:[ \t]+(?:DATA|PRIVATE|CONSTANT))*[ \t]*$)', '' | Set-Content -LiteralPath $env:SP2_SDK_IMPORT_DEF -Encoding Ascii"
+if errorlevel 1 exit /b 1
+lib.exe /nologo /machine:x86 /def:"$(IntDir)ginger_sdk.def" /out:"$(IntDir)ginger_sdk.lib"</Command>
+      <Outputs>$(IntDir)ginger_sdk.lib</Outputs>
+      <LinkObjects>false</LinkObjects>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="joshua.rc" />
+    <None Include="..\as_invoker.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

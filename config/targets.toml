@@ -1,0 +1,90 @@
+[client]
+original_function_count = 6983
+original_function_bytes = 1931617
+original = "game/MODS/SP2/client.dll"
+rebuilt = "build/source/Client/client.dll"
+pdb = "build/source/Client/client.pdb"
+source = "src/Client"
+project = "src/Client/client.vcxproj"
+map = "target/client.csv"
+defines = ["CLIENT_EXPORTS", "SP2_CLIENT"]
+libraries = ["STRMBASE.lib", "xerces-c_2.lib"]
+
+[server]
+original_function_count = 4757
+original_function_bytes = 1058161
+original = "game/MODS/SP2/Server.dll"
+rebuilt = "build/source/Server/Server.dll"
+pdb = "build/source/Server/Server.pdb"
+source = "src/Server"
+project = "src/Server/Server.vcxproj"
+map = "target/server.csv"
+defines = ["SERVER_EXPORTS", "SP2_SERVER"]
+libraries = ["xerces-c_2.lib"]
+
+[ginger_sdk]
+recovery = true
+original_function_count = 3096
+original_function_bytes = 595840
+original = "game/ginger_sdk.dll"
+rebuilt = "build/recovery/ginger_sdk/ginger_sdk_recovery.dll"
+pdb = "build/recovery/ginger_sdk/ginger_sdk_recovery.pdb"
+source = "src/ginger_sdk"
+project = "src/ginger_sdk/ginger_sdk.vcxproj"
+map = "target/ginger_sdk.csv"
+
+[ginger_graphic_dx]
+recovery = true
+original_function_count = 1928
+original_function_bytes = 333641
+original = "game/modules/GingerGraphicDX.dll"
+rebuilt = "build/recovery/ginger_graphic_dx/GingerGraphicDX.dll"
+pdb = "build/recovery/ginger_graphic_dx/GingerGraphicDX.pdb"
+source = "src/ginger_graphic_dx"
+project = "src/ginger_graphic_dx/GingerGraphicDX.vcxproj"
+map = "target/ginger_graphic_dx.csv"
+
+[ginger_sound_dx]
+recovery = true
+original_function_count = 211
+original_function_bytes = 28038
+original = "game/modules/GingerSoundDX.dll"
+rebuilt = "build/recovery/ginger_sound_dx/GingerSoundDX.dll"
+pdb = "build/recovery/ginger_sound_dx/GingerSoundDX.pdb"
+source = "src/ginger_sound_dx"
+project = "src/ginger_sound_dx/GingerSoundDX.vcxproj"
+map = "target/ginger_sound_dx.csv"
+
+[firebird_adapter]
+recovery = true
+original_function_count = 290
+original_function_bytes = 41013
+original = "game/modules/firebird.dll"
+rebuilt = "build/recovery/firebird_adapter/firebird.dll"
+pdb = "build/recovery/firebird_adapter/firebird.pdb"
+source = "src/firebird_adapter"
+project = "src/firebird_adapter/firebird.vcxproj"
+map = "target/firebird_adapter.csv"
+
+[joshua]
+recovery = true
+original_function_count = 280
+original_function_bytes = 47512
+original = "game/joshua.exe"
+rebuilt = "build/recovery/joshua/joshua.exe"
+pdb = "build/recovery/joshua/joshua.pdb"
+source = "src/joshua"
+project = "src/joshua/Joshua.vcxproj"
+map = "target/joshua.csv"
+
+[video_config]
+recovery = true
+visual_cpp = ".local/toolchain/vc10sp1"
+original_function_count = 8316
+original_function_bytes = 1208147
+original = "game/video_config.exe"
+rebuilt = "build/recovery/video_config/video_config.exe"
+pdb = "build/recovery/video_config/video_config.pdb"
+source = "src/video_config"
+project = "src/video_config/video_config.vcxproj"
+map = "target/video_config.csv"

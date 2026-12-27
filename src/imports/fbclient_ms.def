@@ -1,0 +1,22 @@
+LIBRARY fbclient.dll
+EXPORTS
+    isc_attach_database@24
+    isc_commit_transaction@8
+    isc_decode_date@8
+    isc_detach_database@8
+    isc_drop_database@8
+    isc_dsql_allocate_statement@12
+    isc_dsql_describe@16
+    isc_dsql_execute@20
+    isc_dsql_execute_immediate@28
+    isc_dsql_fetch@16
+    isc_dsql_free_statement@12
+    isc_dsql_prepare@28
+    isc_expand_dpb
+    isc_interprete@8
+    isc_print_sqlerror@8
+    isc_print_status@4
+    isc_rollback_transaction@8
+    isc_sql_interprete@12
+    isc_sqlcode@4
+    isc_start_transaction

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6B3DD066-B1AF-4A40-AACD-BEDCAEDF0B91}</ProjectGuid>
+    <RootNamespace>GDX</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v100</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>GingerGraphicDX</TargetName>
+    <OutDir>$(ProjectDir)..\..\build\recovery\ginger_graphic_dx\</OutDir>
+    <IntDir>$(OutDir)obj\</IntDir>
+    <GenerateManifest>false</GenerateManifest>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeaderFile>golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)hector.pch</PrecompiledHeaderOutputFile>
+      <AdditionalOptions>/vmg %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>..;..\includes\XML;..\..\.local\toolchain\directx-d3dx\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>..\..\.local\toolchain\directx-d3dx\Lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ModuleDefinitionFile>GingerGraphicDX.def</ModuleDefinitionFile>
+      <AdditionalDependencies>unicows.lib;d3d9.lib;d3dx9.lib;$(OutDir)..\lib\xerces-c_2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>zlib.lib;hector.lib;libxml.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\gfx\golem_gfx_animated_obj.cpp" />
+    <ClCompile Include="..\gfx\golem_gfx_animation.cpp" />
+    <ClCompile Include="..\gfx\golem_gfx_animation_multiple.cpp" />
+    <ClCompile Include="..\gfx\golem_gfx_objects.cpp" />
+    <ClCompile Include="..\golem_pch.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_color.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_console.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_design_pattern_observer.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_facet_list.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_file_manager.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_image_2d.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_image_2d_generic.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_logger.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_memory_buffer.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_mutex.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_node.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_node_reader.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_pixel.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_random.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_scanner.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_string.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_time.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_utils.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_wad_manager.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\libxml\golem_xml.cpp" />
+    <ClCompile Include="golem_gdx_2d_multiple_line_list.cpp" />
+    <ClCompile Include="golem_gdx_animation.cpp" />
+    <ClCompile Include="golem_gdx_animation_system.cpp" />
+    <ClCompile Include="golem_gdx_camera.cpp" />
+    <ClCompile Include="golem_gdx_cascade_stage.cpp" />
+    <ClCompile Include="golem_gdx_console.cpp" />
+    <ClCompile Include="golem_gdx_device_resources.cpp" />
+    <ClCompile Include="golem_gdx_dll_export.cpp" />
+    <ClCompile Include="golem_gdx_golem_importer.cpp" />
+    <ClCompile Include="golem_gdx_helper.cpp" />
+    <ClCompile Include="golem_gdx_helper_construct.cpp" />
+    <ClCompile Include="golem_gdx_helper_convert_mesh.cpp" />
+    <ClCompile Include="golem_gdx_helper_geometry.cpp" />
+    <ClCompile Include="golem_gdx_helper_io.cpp" />
+    <ClCompile Include="golem_gdx_helper_mesh.cpp" />
+    <ClCompile Include="golem_gdx_helper_split.cpp" />
+    <ClCompile Include="golem_gdx_light.cpp" />
+    <ClCompile Include="golem_gdx_material.cpp" />
+    <ClCompile Include="golem_gdx_mesh.cpp" />
+    <ClCompile Include="golem_gdx_mesh_morpher.cpp" />
+    <ClCompile Include="golem_gdx_model.cpp" />
+    <ClCompile Include="golem_gdx_model_3ds.cpp" />
+    <ClCompile Include="golem_gdx_node_importer.cpp" />
+    <ClCompile Include="golem_gdx_override.cpp" />
+    <ClCompile Include="golem_gdx_particle_emission.cpp" />
+    <ClCompile Include="golem_gdx_particle_render.cpp" />
+    <ClCompile Include="golem_gdx_particle_system.cpp" />
+    <ClCompile Include="golem_gdx_render_state_collection.cpp" />
+    <ClCompile Include="golem_gdx_render_tree.cpp" />
+    <ClCompile Include="golem_gdx_renderer.cpp" />
+    <ClCompile Include="golem_gdx_renderer_factories.cpp" />
+    <ClCompile Include="golem_gdx_scene.cpp" />
+    <ClCompile Include="golem_gdx_text_2d.cpp" />
+    <ClCompile Include="golem_gdx_texture.cpp" />
+    <ClCompile Include="golem_gdx_track.cpp" />
+    <ClCompile Include="golem_gdx_transform.cpp" />
+    <ClCompile Include="golem_gdx_viewport.cpp" />
+    <ClCompile Include="golem_gdx_window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\gfx\golem_gfx_objects.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_2d_multiple_line_list_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animated_obj_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animation_constant_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animation_cubic_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animation_linear_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animation_multiple_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_animation_static_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_camera_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_console_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_light_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_mesh_complex_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_mesh_morpher_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_model_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_override_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_override_ps_cascade_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_override_rstate_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_override_tsampler_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_override_txtr_seq_control_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_parameter_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_particle_system_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_text_2d_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_viewport_itf.h" />
+    <ClInclude Include="..\includes\GFX\golem_gfx_window_itf.h" />
+    <ClInclude Include="..\includes\Hector\golem_facet_list.h" />
+    <ClInclude Include="..\includes\Hector\golem_geometry.h" />
+    <ClInclude Include="..\includes\Hector\golem_image_2d.h" />
+    <ClInclude Include="..\includes\Hector\golem_image_2d_generic.h" />
+    <ClInclude Include="..\includes\Hector\golem_list.h" />
+    <ClInclude Include="..\includes\Hector\golem_node.h" />
+    <ClInclude Include="..\includes\Hector\golem_node_reader.h" />
+    <ClInclude Include="..\includes\Hector\golem_pixel.h" />
+    <ClInclude Include="..\includes\Hector\golem_quad_tree.h" />
+    <ClInclude Include="..\includes\Hector\golem_shape.h" />
+    <ClInclude Include="..\includes\Hector\golem_tree.h" />
+    <ClInclude Include="..\includes\Hector\golem_types.h" />
+    <ClInclude Include="..\includes\Hector\golem_vector.h" />
+    <ClInclude Include="golem_gdx_animation.h" />
+    <ClInclude Include="golem_gdx_animation_system.h" />
+    <ClInclude Include="golem_gdx_camera.h" />
+    <ClInclude Include="golem_gdx_cascade_stage.h" />
+    <ClInclude Include="golem_gdx_device_resources.h" />
+    <ClInclude Include="golem_gdx_display_factory.h" />
+    <ClInclude Include="golem_gdx_light.h" />
+    <ClInclude Include="golem_gdx_material.h" />
+    <ClInclude Include="golem_gdx_mesh.h" />
+    <ClInclude Include="golem_gdx_model.h" />
+    <ClInclude Include="golem_gdx_particle_system.h" />
+    <ClInclude Include="golem_gdx_render_context.h" />
+    <ClInclude Include="golem_gdx_render_state_collection.h" />
+    <ClInclude Include="golem_gdx_render_tree.h" />
+    <ClInclude Include="golem_gdx_renderer.h" />
+    <ClInclude Include="golem_gdx_renderer_context.h" />
+    <ClInclude Include="golem_gdx_resource_factory.h" />
+    <ClInclude Include="golem_gdx_scene.h" />
+    <ClInclude Include="golem_gdx_scene_factory.h" />
+    <ClInclude Include="golem_gdx_texture_manager.h" />
+    <ClInclude Include="golem_gdx_texture_sequence_controller.h" />
+    <ClInclude Include="golem_gdx_track.h" />
+    <ClInclude Include="golem_gdx_transform.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="GingerGraphicDX.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\as_invoker_dll.rc" />
+    <None Include="..\as_invoker.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

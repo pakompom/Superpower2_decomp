@@ -1,0 +1,70 @@
+#include <afxres.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+
+IDI_VIDEO_CONFIG ICON "video_config.ico"
+
+IDD_VIDEO_CONFIG DIALOGEX 0, 0, 207, 103
+STYLE DS_SHELLFONT | DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "Video Configuration"
+FONT 8, "MS Shell Dlg", 0, 0, 1
+BEGIN
+    DEFPUSHBUTTON "Start SuperPower 2", IDOK, 10, 80, 80, 16
+    PUSHBUTTON "Cancel", IDCANCEL, 115, 80, 80, 16
+    COMBOBOX IDC_RESOLUTION, 51, 25, 88, 71, CBS_DROPDOWNLIST | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX IDC_COLOR_DEPTH, 51, 43, 48, 53, CBS_DROPDOWNLIST | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    CONTROL "Fullscreen", IDC_FULLSCREEN, "Button", BS_AUTOCHECKBOX | BS_LEFT | BS_LEFTTEXT | WS_TABSTOP, 7, 61, 52, 10
+    LTEXT "Quality", -1, 7, 45, 40, 8
+    LTEXT "Resolution", -1, 7, 27, 40, 8
+    LTEXT "Adapter", -1, 7, 9, 40, 8
+    COMBOBOX IDC_ADAPTER, 51, 7, 149, 89, CBS_DROPDOWNLIST | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_VIDEO_CONFIG DLGINIT
+BEGIN
+    // MFC stores each CB_ADDSTRING entry as a length-prefixed ANSI string.
+    IDC_COLOR_DEPTH, 0x0403, 8, 0, 0x3631, 0x6220, 0x7469, 0x0073,
+    IDC_COLOR_DEPTH, 0x0403, 8, 0, 0x3233, 0x6220, 0x7469, 0x0073,
+    0
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1,0,0,1
+PRODUCTVERSION 1,0,0,1
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS VOS__WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904e4"
+        BEGIN
+            VALUE "CompanyName", "GolebLabs Inc."
+            VALUE "FileDescription", "Joshua engine video configuration"
+            VALUE "FileVersion", "1.0.0.1"
+            VALUE "InternalName", "video_config.exe"
+            VALUE "LegalCopyright", "Copyright (C) 2004, Laboratoires Golemlabs Inc."
+            VALUE "OriginalFilename", "video_config.exe"
+            VALUE "ProductName", "Joshua"
+            VALUE "ProductVersion", "1.0.0.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "video_config.manifest"
+
+#ifndef APSTUDIO_INVOKED
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#include <afxres.rc>
+#endif

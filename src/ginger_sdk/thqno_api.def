@@ -1,0 +1,10 @@
+LIBRARY thqno_api.dll
+EXPORTS
+   THQNO_Init
+   THQNO_Matchmaking
+   THQNO_Networking
+   THQNO_Process
+   THQNO_RegisterCallback
+   THQNO_Shutdown
+   THQNO_UnregisterCallback
+   THQNO_User

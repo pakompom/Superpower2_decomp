@@ -1,0 +1,10 @@
+* text=auto
+# Imported SDK code uses Windows line endings and legacy whitespace.
+src/Client/** -text -whitespace
+src/Server/** -text -whitespace
+src/includes/** -text -whitespace
+src/golem_pch.* -text -whitespace
+src/as_invoker.manifest text eol=crlf
+vendor/** -text -whitespace
+*.py text eol=lf
+*.md text eol=lf

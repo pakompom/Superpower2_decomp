@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{2C0F2A28-A0BB-4A36-B819-9D427B68E592}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v100</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <GenerateManifest>false</GenerateManifest>
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>ginger_sdk_recovery</TargetName>
+    <OutDir>$(ProjectDir)..\..\build\recovery\ginger_sdk\</OutDir>
+    <IntDir>$(OutDir)obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeaderFile>golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)hector.pch</PrecompiledHeaderOutputFile>
+      <AdditionalOptions>/vmg %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>..;..\includes\SDK;..\includes\XML;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;GOLEM_SDK_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <OmitFramePointers>true</OmitFramePointers>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <ModuleDefinitionFile>ginger_sdk.def</ModuleDefinitionFile>
+      <AdditionalDependencies>unicows.lib;$(OutDir)..\lib\xerces-c_2.lib;$(OutDir)..\lib\steam_api.lib;$(IntDir)thqno_api.lib;$(OutDir)..\lib\zlib.lib;netapi32.lib;wsock32.lib;winmm.lib;iphlpapi.lib;shlwapi.lib;strmiids.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreSpecificDefaultLibraries>database.lib;hector.lib;libxml.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\database\golem_db_cell.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PrecompiledHeaderFile>../golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\database\golem_db_col.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PrecompiledHeaderFile>../golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\database\golem_db_row.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PrecompiledHeaderFile>../golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\database\golem_db_table.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PrecompiledHeaderFile>../golem_pch.hpp</PrecompiledHeaderFile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\golem_pch.cpp">
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_buffer.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_color.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_compression.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_console.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_console_win32_ui.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_datastruct.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_data_validate.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_date_time.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_design_pattern_observer.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_dll_loader.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_event.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_event_manager.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_file_manager.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_indexed_data.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_logger.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_md5.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_memory_buffer.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_mutex.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_random.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_registered_event.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_scanner.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_semaphore.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_simple_net.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_string.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_thread.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_time.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_time_span.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_udp_stream.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_utils.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\hector\golem_wad_manager.cpp">
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+    </ClCompile>
+    <ClCompile Include="..\libxml\golem_xml.cpp" />
+    <ClCompile Include="..\libxml\golem_xml_util.cpp" />
+    <ClCompile Include="..\libxml\golem_xml_writer.cpp" />
+    <ClCompile Include="golem_path_finder.cpp" />
+    <ClCompile Include="golem_path_finder_2d.cpp" />
+    <ClCompile Include="golem_joshua.cpp" />
+    <ClCompile Include="golem_joshua_console.cpp" />
+    <ClCompile Include="golem_joshua_events.cpp" />
+    <ClCompile Include="golem_joshua_network.cpp" />
+    <ClCompile Include="golem_joshua_players.cpp" />
+    <ClCompile Include="golem_joshua_runloop.cpp" />
+    <ClCompile Include="golem_joshua_runtime.cpp" />
+    <ClCompile Include="golem_client_generic.cpp" />
+    <ClCompile Include="golem_client_itf.cpp" />
+    <ClCompile Include="golem_game_process_itf.cpp" />
+    <ClCompile Include="golem_game_data_manager.cpp" />
+    <ClCompile Include="golem_game_events.cpp" />
+    <ClCompile Include="golem_database_events.cpp" />
+    <ClCompile Include="golem_default_handler.cpp" />
+    <ClCompile Include="golem_movie_controller_fs.cpp" />
+    <ClCompile Include="golem_player_itf.cpp" />
+    <ClCompile Include="golem_server_network.cpp" />
+    <ClCompile Include="golem_steam_client.cpp" />
+    <ClCompile Include="golem_steam_wrapper.cpp" />
+    <ClCompile Include="golem_string_table.cpp" />
+    <ClCompile Include="golem_thq_client_session.cpp" />
+    <ClCompile Include="golem_sync_combat_data.cpp" />
+    <ClCompile Include="golem_thread_pool.cpp" />
+    <ClCompile Include="golem_ehe_entity.cpp" />
+    <ClCompile Include="ehe_action.cpp" />
+    <ClCompile Include="ehe_experience.cpp" />
+    <ClCompile Include="ehe_manager.cpp" />
+    <ClCompile Include="ehe_objective.cpp" />
+    <ClCompile Include="ehe_plan.cpp" />
+    <ClCompile Include="gui_base_object.cpp" />
+    <ClCompile Include="gui_frame.cpp" />
+    <ClCompile Include="gui_containers.cpp" />
+    <ClCompile Include="gui_label.cpp" />
+    <ClCompile Include="gui_button.cpp" />
+    <ClCompile Include="gui_combo_box.cpp" />
+    <ClCompile Include="gui_console.cpp" />
+    <ClCompile Include="gui_edit_box.cpp" />
+    <ClCompile Include="gui_graph_zone.cpp" />
+    <ClCompile Include="gui_list_box.cpp" />
+    <ClCompile Include="gui_tabbed.cpp" />
+    <ClCompile Include="gui_tree_view.cpp" />
+    <ClCompile Include="gui_scroll_bar.cpp" />
+    <ClCompile Include="gui_dialog_resource.cpp" />
+    <ClCompile Include="gui_manager.cpp" />
+    <ClCompile Include="gui_manager_input.cpp" />
+    <ClCompile Include="golem_design_unit.cpp" />
+    <ClCompile Include="golem_combat_unit.cpp" />
+    <ClCompile Include="golem_combat_unit_group.cpp" />
+    <ClCompile Include="golem_combat_arena.cpp" />
+    <ClCompile Include="golem_combat_manager.cpp" />
+    <ClCompile Include="golem_combat_unit_manager.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="golem_thq_client_session.h" />
+    <ClInclude Include="..\includes\SDK\golem_chat_event.h" />
+    <ClInclude Include="..\includes\SDK\golem_client_ai.h" />
+    <ClInclude Include="..\includes\SDK\golem_client_generic.h" />
+    <ClInclude Include="..\includes\SDK\golem_client_itf.h" />
+    <ClInclude Include="..\includes\SDK\golem_combat_arena.h" />
+    <ClInclude Include="..\includes\SDK\golem_combat_manager.h" />
+    <ClInclude Include="..\includes\SDK\golem_combat_unit.h" />
+    <ClInclude Include="..\includes\SDK\golem_combat_unit_group.h" />
+    <ClInclude Include="..\includes\SDK\golem_combat_unit_manager.h" />
+    <ClInclude Include="..\includes\SDK\golem_database_events.h" />
+    <ClInclude Include="..\includes\SDK\golem_default_handler.h" />
+    <ClInclude Include="..\includes\SDK\golem_design_unit.h" />
+    <ClInclude Include="..\includes\SDK\golem_dialog_resource.h" />
+    <ClInclude Include="..\includes\SDK\golem_game_data_manager.h" />
+    <ClInclude Include="..\includes\SDK\golem_game_event_itf.h" />
+    <ClInclude Include="..\includes\SDK\golem_game_process_itf.h" />
+    <ClInclude Include="..\includes\SDK\golem_game_time_sync_packet.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_button.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_combo_box.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_editbox.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_frame.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_label.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_list_item.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_listbox.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_picturebox.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_scroll_bar.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_tab_page.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_tabbed.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_toggle.h" />
+    <ClInclude Include="..\includes\SDK\golem_generic_ui_container.h" />
+    <ClInclude Include="..\includes\SDK\golem_graph_zone.h" />
+    <ClInclude Include="..\includes\SDK\golem_gui_base_object.h" />
+    <ClInclude Include="..\includes\SDK\golem_gui_console.h" />
+    <ClInclude Include="..\includes\SDK\golem_gui_manager.h" />
+    <ClInclude Include="..\includes\SDK\golem_joshua.h" />
+    <ClInclude Include="..\includes\SDK\golem_mod.h" />
+    <ClInclude Include="..\includes\SDK\golem_movie_controller_fs.h" />
+    <ClInclude Include="..\includes\SDK\golem_path_finder.h" />
+    <ClInclude Include="..\includes\SDK\golem_path_finder_2d.h" />
+    <ClInclude Include="..\includes\SDK\golem_player_itf.h" />
+    <ClInclude Include="..\includes\SDK\golem_sdk.h" />
+    <ClInclude Include="..\includes\SDK\golem_sdk_api.h" />
+    <ClInclude Include="..\includes\SDK\golem_server_itf.h" />
+    <ClInclude Include="..\includes\SDK\golem_steam_wrapper.h" />
+    <ClInclude Include="..\includes\SDK\golem_steam_wrapper_types.h" />
+    <ClInclude Include="..\includes\SDK\golem_string_table.h" />
+    <ClInclude Include="..\includes\SDK\golem_sync_combat_data.h" />
+    <ClInclude Include="..\includes\SDK\golem_system_game_events.h" />
+    <ClInclude Include="..\includes\SDK\golem_thread_pool.h" />
+    <ClInclude Include="..\includes\SDK\golem_tree_view.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_action.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_entity.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_experience.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_globals.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_manager.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_objective.h" />
+    <ClInclude Include="..\includes\AI\golem_ehe_plan.h" />
+    <ClInclude Include="..\includes\Database\golem_db_cell.h" />
+    <ClInclude Include="..\includes\Database\golem_db_col.h" />
+    <ClInclude Include="..\includes\Database\golem_db_row.h" />
+    <ClInclude Include="..\includes\Database\golem_db_table.h" />
+    <ClInclude Include="..\includes\Hector\golem_binary_heap.h" />
+    <ClInclude Include="..\includes\Hector\golem_buffer.h" />
+    <ClInclude Include="..\includes\Hector\golem_console.h" />
+    <ClInclude Include="..\includes\Hector\golem_console_win32_ui.h" />
+    <ClInclude Include="..\includes\Hector\golem_datastruct.h" />
+    <ClInclude Include="..\includes\Hector\golem_dll_loader.h" />
+    <ClInclude Include="..\includes\Hector\golem_event.h" />
+    <ClInclude Include="..\includes\Hector\golem_event_manager.h" />
+    <ClInclude Include="..\includes\Hector\golem_facet_list.h" />
+    <ClInclude Include="..\includes\Hector\golem_file_manager.h" />
+    <ClInclude Include="..\includes\Hector\golem_indexed_data.h" />
+    <ClInclude Include="..\includes\Hector\golem_list.h" />
+    <ClInclude Include="..\includes\Hector\golem_logger.h" />
+    <ClInclude Include="..\includes\Hector\golem_memory_buffer.h" />
+    <ClInclude Include="..\includes\Hector\golem_memory_util.h" />
+    <ClInclude Include="..\includes\Hector\golem_movie_controller.h" />
+    <ClInclude Include="..\includes\Hector\golem_mutex.h" />
+    <ClInclude Include="..\includes\Hector\golem_registered_event.h" />
+    <ClInclude Include="..\includes\Hector\golem_scanner.h" />
+    <ClInclude Include="..\includes\Hector\golem_semaphore.h" />
+    <ClInclude Include="..\includes\Hector\golem_simple_net.h" />
+    <ClInclude Include="..\includes\Hector\golem_smart_ptr.h" />
+    <ClInclude Include="..\includes\Hector\golem_string.h" />
+    <ClInclude Include="..\includes\Hector\golem_thread.h" />
+    <ClInclude Include="..\includes\Hector\golem_time.h" />
+    <ClInclude Include="..\includes\Hector\golem_tree.h" />
+    <ClInclude Include="..\includes\Hector\golem_udp_stream.h" />
+    <ClInclude Include="..\includes\Hector\golem_wad_manager.h" />
+    <ClInclude Include="..\includes\XML\golem_xml.h" />
+    <ClInclude Include="..\includes\XML\golem_xml_util.h" />
+    <ClInclude Include="..\includes\XML\golem_xml_writer.h" />
+    <CustomBuild Include="thqno_api.def">
+      <Command>lib.exe /nologo /machine:x86 /def:"%(FullPath)" /out:"$(IntDir)%(Filename).lib"</Command>
+      <Outputs>$(IntDir)%(Filename).lib</Outputs>
+      <LinkObjects>false</LinkObjects>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\as_invoker_dll.rc" />
+    <ResourceCompile Include="ginger_sdk.rc" />
+    <None Include="..\as_invoker.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
